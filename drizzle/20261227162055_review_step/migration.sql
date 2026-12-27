@@ -1,0 +1,1 @@
+ALTER TABLE "nodes" ADD COLUMN "review_step" smallint DEFAULT 0 NOT NULL;

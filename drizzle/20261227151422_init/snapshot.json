@@ -1,0 +1,1768 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "eb28ed2e-6624-49f3-a301-07f458012f30",
+  "prevIds": [
+    "6f6b5166-3a58-4c23-adac-28704ff938ed"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "content_kind"
+      ],
+      "writes": [
+        "s|enum|public.content_kind",
+        "n|enum|public.content_kind",
+        "e|enum|public.content_kind",
+        "n|type|public.content_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "message_role"
+      ],
+      "writes": [
+        "s|enum|public.message_role",
+        "n|enum|public.message_role",
+        "e|enum|public.message_role",
+        "n|type|public.message_role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "node_status"
+      ],
+      "writes": [
+        "s|enum|public.node_status",
+        "n|enum|public.node_status",
+        "e|enum|public.node_status",
+        "n|type|public.node_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "maps"
+      ],
+      "writes": [
+        "s|tbl|public.maps",
+        "n|tbl|public.maps",
+        "e|tbl|public.maps",
+        "n|rel|public.maps",
+        "n|type|public.maps",
+        "n|rel|public.maps_pkey",
+        "n|rel|public.maps_id_user_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_contents"
+      ],
+      "writes": [
+        "s|tbl|public.node_contents",
+        "n|tbl|public.node_contents",
+        "e|tbl|public.node_contents",
+        "n|rel|public.node_contents",
+        "n|type|public.node_contents",
+        "n|rel|public.node_contents_pkey",
+        "n|rel|public.node_contents_node_kind_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.content_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_messages"
+      ],
+      "writes": [
+        "s|tbl|public.node_messages",
+        "n|tbl|public.node_messages",
+        "e|tbl|public.node_messages",
+        "n|rel|public.node_messages",
+        "n|type|public.node_messages",
+        "n|rel|public.node_messages_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.message_role"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "nodes"
+      ],
+      "writes": [
+        "s|tbl|public.nodes",
+        "n|tbl|public.nodes",
+        "e|tbl|public.nodes",
+        "n|rel|public.nodes",
+        "n|type|public.nodes",
+        "n|rel|public.nodes_pkey",
+        "n|rel|public.nodes_id_map_key",
+        "n|rel|public.nodes_id_user_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.node_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "usage_windows"
+      ],
+      "writes": [
+        "s|tbl|public.usage_windows",
+        "n|tbl|public.usage_windows",
+        "e|tbl|public.usage_windows",
+        "n|rel|public.usage_windows",
+        "n|type|public.usage_windows",
+        "n|rel|public.usage_windows_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "maps",
+        "maps_user_updated_idx"
+      ],
+      "writes": [
+        "s|idx|public.maps_user_updated_idx",
+        "n|idx|public.maps_user_updated_idx",
+        "e|idx|public.maps_user_updated_idx",
+        "n|rel|public.maps_user_updated_idx"
+      ],
+      "reads": [
+        "n|tbl|public.maps",
+        "n|sch|public",
+        "n|col|public.maps.user_id",
+        "n|col|public.maps.updated_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "node_messages",
+        "node_messages_node_idx"
+      ],
+      "writes": [
+        "s|idx|public.node_messages_node_idx",
+        "n|idx|public.node_messages_node_idx",
+        "e|idx|public.node_messages_node_idx",
+        "n|rel|public.node_messages_node_idx"
+      ],
+      "reads": [
+        "n|tbl|public.node_messages",
+        "n|sch|public",
+        "n|col|public.node_messages.node_id",
+        "n|col|public.node_messages.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "nodes",
+        "nodes_one_root_idx"
+      ],
+      "writes": [
+        "s|idx|public.nodes_one_root_idx",
+        "n|idx|public.nodes_one_root_idx",
+        "e|idx|public.nodes_one_root_idx",
+        "n|rel|public.nodes_one_root_idx"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|col|public.nodes.map_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "nodes",
+        "nodes_map_idx"
+      ],
+      "writes": [
+        "s|idx|public.nodes_map_idx",
+        "n|idx|public.nodes_map_idx",
+        "e|idx|public.nodes_map_idx",
+        "n|rel|public.nodes_map_idx"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|col|public.nodes.map_id",
+        "n|col|public.nodes.parent_id",
+        "n|col|public.nodes.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "nodes",
+        "nodes_review_idx"
+      ],
+      "writes": [
+        "s|idx|public.nodes_review_idx",
+        "n|idx|public.nodes_review_idx",
+        "e|idx|public.nodes_review_idx",
+        "n|rel|public.nodes_review_idx"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|col|public.nodes.user_id",
+        "n|col|public.nodes.review_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "maps"
+      ],
+      "writes": [
+        "s|fk|public.maps.maps_user_id_users_id_fkey",
+        "n|fk|public.maps.maps_user_id_users_id_fkey",
+        "e|fk|public.maps.maps_user_id_users_id_fkey",
+        "n|con|public.maps.maps_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.maps",
+        "n|sch|public",
+        "n|tbl|auth.users",
+        "n|sch|auth",
+        "n|col|public.maps.user_id",
+        "n|col|auth.users.id",
+        "e|uniqueness|auth.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_contents"
+      ],
+      "writes": [
+        "s|fk|public.node_contents.node_contents_node_fk",
+        "n|fk|public.node_contents.node_contents_node_fk",
+        "e|fk|public.node_contents.node_contents_node_fk",
+        "n|con|public.node_contents.node_contents_node_fk"
+      ],
+      "reads": [
+        "n|tbl|public.node_contents",
+        "n|sch|public",
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|col|public.node_contents.node_id",
+        "n|col|public.node_contents.user_id",
+        "n|col|public.nodes.id",
+        "n|col|public.nodes.user_id",
+        "e|uniqueness|public.nodes.id.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_messages"
+      ],
+      "writes": [
+        "s|fk|public.node_messages.node_messages_node_fk",
+        "n|fk|public.node_messages.node_messages_node_fk",
+        "e|fk|public.node_messages.node_messages_node_fk",
+        "n|con|public.node_messages.node_messages_node_fk"
+      ],
+      "reads": [
+        "n|tbl|public.node_messages",
+        "n|sch|public",
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|col|public.node_messages.node_id",
+        "n|col|public.node_messages.user_id",
+        "n|col|public.nodes.id",
+        "n|col|public.nodes.user_id",
+        "e|uniqueness|public.nodes.id.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "nodes"
+      ],
+      "writes": [
+        "s|fk|public.nodes.nodes_map_fk",
+        "n|fk|public.nodes.nodes_map_fk",
+        "e|fk|public.nodes.nodes_map_fk",
+        "n|con|public.nodes.nodes_map_fk"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|tbl|public.maps",
+        "n|sch|public",
+        "n|col|public.nodes.map_id",
+        "n|col|public.nodes.user_id",
+        "n|col|public.maps.id",
+        "n|col|public.maps.user_id",
+        "e|uniqueness|public.maps.id.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "nodes"
+      ],
+      "writes": [
+        "s|fk|public.nodes.nodes_parent_fk",
+        "n|fk|public.nodes.nodes_parent_fk",
+        "e|fk|public.nodes.nodes_parent_fk",
+        "n|con|public.nodes.nodes_parent_fk"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|col|public.nodes.parent_id",
+        "n|col|public.nodes.map_id",
+        "n|col|public.nodes.id",
+        "n|col|public.nodes.map_id",
+        "e|uniqueness|public.nodes.id.map_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "usage_windows"
+      ],
+      "writes": [
+        "s|fk|public.usage_windows.usage_windows_user_id_users_id_fkey",
+        "n|fk|public.usage_windows.usage_windows_user_id_users_id_fkey",
+        "e|fk|public.usage_windows.usage_windows_user_id_users_id_fkey",
+        "n|con|public.usage_windows.usage_windows_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.usage_windows",
+        "n|sch|public",
+        "n|tbl|auth.users",
+        "n|sch|auth",
+        "n|col|public.usage_windows.user_id",
+        "n|col|auth.users.id",
+        "e|uniqueness|auth.users.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "maps"
+      ],
+      "writes": [
+        "s|pol|public.maps.maps_owner",
+        "n|pol|public.maps.maps_owner",
+        "e|pol|public.maps.maps_owner"
+      ],
+      "reads": [
+        "n|tbl|public.maps",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.maps"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "maps"
+      ],
+      "writes": [
+        "s|pol|public.maps.maps_mfa",
+        "n|pol|public.maps.maps_mfa",
+        "e|pol|public.maps.maps_mfa"
+      ],
+      "reads": [
+        "n|tbl|public.maps",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.maps"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_contents"
+      ],
+      "writes": [
+        "s|pol|public.node_contents.node_contents_owner",
+        "n|pol|public.node_contents.node_contents_owner",
+        "e|pol|public.node_contents.node_contents_owner"
+      ],
+      "reads": [
+        "n|tbl|public.node_contents",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.node_contents"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_contents"
+      ],
+      "writes": [
+        "s|pol|public.node_contents.node_contents_mfa",
+        "n|pol|public.node_contents.node_contents_mfa",
+        "e|pol|public.node_contents.node_contents_mfa"
+      ],
+      "reads": [
+        "n|tbl|public.node_contents",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.node_contents"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_messages"
+      ],
+      "writes": [
+        "s|pol|public.node_messages.node_messages_owner",
+        "n|pol|public.node_messages.node_messages_owner",
+        "e|pol|public.node_messages.node_messages_owner"
+      ],
+      "reads": [
+        "n|tbl|public.node_messages",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.node_messages"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "node_messages"
+      ],
+      "writes": [
+        "s|pol|public.node_messages.node_messages_mfa",
+        "n|pol|public.node_messages.node_messages_mfa",
+        "e|pol|public.node_messages.node_messages_mfa"
+      ],
+      "reads": [
+        "n|tbl|public.node_messages",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.node_messages"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "nodes"
+      ],
+      "writes": [
+        "s|pol|public.nodes.nodes_owner",
+        "n|pol|public.nodes.nodes_owner",
+        "e|pol|public.nodes.nodes_owner"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.nodes"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "nodes"
+      ],
+      "writes": [
+        "s|pol|public.nodes.nodes_mfa",
+        "n|pol|public.nodes.nodes_mfa",
+        "e|pol|public.nodes.nodes_mfa"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.nodes"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": [
+        "table",
+        "public",
+        "usage_windows"
+      ],
+      "writes": [
+        "s|pol|public.usage_windows.usage_windows_read_own",
+        "n|pol|public.usage_windows.usage_windows_read_own",
+        "e|pol|public.usage_windows.usage_windows_read_own"
+      ],
+      "reads": [
+        "n|tbl|public.usage_windows",
+        "n|sch|public",
+        "n|role|authenticated",
+        "e|rls|public.usage_windows"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "maps",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "node_contents",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "node_messages",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "nodes",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "usage_windows",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "content_kind",
+        "values": [
+          "lesson",
+          "examples",
+          "quiz"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "message_role",
+        "values": [
+          "user",
+          "assistant"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "node_status",
+        "values": [
+          "new",
+          "learning",
+          "mastered"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "topic",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "node_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "kind",
+        "type": "content_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "body",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "node_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "role",
+        "type": "message_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "map_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "parent_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "summary",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "depth",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "position",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "status",
+        "type": "node_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'new'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "review_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "bucket",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "window_start",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "used",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_user_updated_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "updated_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "node_messages_node_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "node_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_one_root_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "map_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"parent_id\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_map_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "map_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "parent_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_review_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "review_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "node_contents_node_fk",
+        "nameExplicit": true,
+        "columns": [
+          "node_id",
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "nodes",
+        "columnsTo": [
+          "id",
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "node_messages_node_fk",
+        "nameExplicit": true,
+        "columns": [
+          "node_id",
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "nodes",
+        "columnsTo": [
+          "id",
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_map_fk",
+        "nameExplicit": true,
+        "columns": [
+          "map_id",
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "maps",
+        "columnsTo": [
+          "id",
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_parent_fk",
+        "nameExplicit": true,
+        "columns": [
+          "parent_id",
+          "map_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "nodes",
+        "columnsTo": [
+          "id",
+          "map_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "usage_windows_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "usage_windows_pkey",
+        "columns": [
+          "user_id",
+          "bucket",
+          "window_start"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "node_contents_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "node_messages_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_id_user_key",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "node_contents_node_kind_key",
+        "nameExplicit": true,
+        "columns": [
+          "node_id",
+          "kind"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_id_map_key",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "map_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_id_user_key",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_topic_len",
+        "value": "char_length(\"topic\") between 2 and 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_depth",
+        "value": "\"depth\" between 0 and 12",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_owner",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select auth.uid()) = \"maps\".\"user_id\"",
+        "withCheck": "(select auth.uid()) = \"maps\".\"user_id\"",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "maps",
+        "name": "maps_mfa",
+        "as": "RESTRICTIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select private.mfa_satisfied())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "node_contents_owner",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select auth.uid()) = \"node_contents\".\"user_id\"",
+        "withCheck": "(select auth.uid()) = \"node_contents\".\"user_id\"",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_contents",
+        "name": "node_contents_mfa",
+        "as": "RESTRICTIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select private.mfa_satisfied())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "node_messages_owner",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select auth.uid()) = \"node_messages\".\"user_id\"",
+        "withCheck": "(select auth.uid()) = \"node_messages\".\"user_id\"",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "node_messages",
+        "name": "node_messages_mfa",
+        "as": "RESTRICTIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select private.mfa_satisfied())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_owner",
+        "as": "PERMISSIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select auth.uid()) = \"nodes\".\"user_id\"",
+        "withCheck": "(select auth.uid()) = \"nodes\".\"user_id\"",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "nodes_mfa",
+        "as": "RESTRICTIVE",
+        "for": "ALL",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select private.mfa_satisfied())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "usage_windows",
+        "name": "usage_windows_read_own",
+        "as": "PERMISSIVE",
+        "for": "SELECT",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "(select auth.uid()) = \"usage_windows\".\"user_id\"",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    }
+  ]
+}

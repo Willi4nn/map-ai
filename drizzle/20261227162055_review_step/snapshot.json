@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "086ca707-ddf5-48ae-b23c-0827ffdf5301",
+  "prevIds": [
+    "6c267b58-a479-47f9-babe-7966d4147ec2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "nodes",
+        "review_step"
+      ],
+      "writes": [
+        "s|col|public.nodes.review_step",
+        "n|col|public.nodes.review_step",
+        "e|col|public.nodes.review_step"
+      ],
+      "reads": [
+        "n|tbl|public.nodes",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "nodes",
+        "name": "review_step",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
