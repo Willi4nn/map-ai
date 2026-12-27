@@ -28,3 +28,17 @@ test("cria conta, entra e gera um mapa", async ({ page }) => {
       page.locator("[data-branch]", { hasText: title }),
     ).toBeVisible();
 });
+
+test("sair do mapa durante a geração cancela o pedido", async ({ page }) => {
+  await createAccount(page);
+  await page.route("/api/nodes/*/expand", () => {}); // nunca responde
+  const asked = page.waitForRequest("**/expand");
+  const cancelled = page.waitForEvent("requestfailed", (request) =>
+    request.url().endsWith("/expand"),
+  );
+  await createMap(page, "Fotossíntese");
+  await asked;
+  await expect(page.getByText("Gerando galhos…")).toBeVisible();
+  await page.getByRole("link", { name: "Novo mapa" }).first().click();
+  expect((await cancelled).failure()?.errorText).toContain("ABORTED");
+});

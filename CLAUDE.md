@@ -4,7 +4,7 @@
 
 App de estudo. A pessoa digita um tema e a IA monta um mapa mental; cada galho pode ser aprofundado, virar aula, responder perguntas e gerar quiz, até ela dominar o assunto inteiro. O uso lembra o ChatGPT (lateral, campo central, resposta chegando aos poucos), com o mapa no lugar da conversa.
 
-Vocabulário: mapa (`maps`), galho (`nodes`), raiz (galho sem pai), aula, exemplos e quiz (`node_contents`), perguntas do galho (`node_messages`), cota de IA (`usage_windows`).
+Vocabulário: mapa (`maps`), galho (`nodes`), raiz (galho sem pai), aula e quiz (`node_contents`; o tipo `examples` ainda não é usado), perguntas do galho (`node_messages`), cota de IA (`usage_windows`).
 
 ## Comandos
 
@@ -14,7 +14,7 @@ Vocabulário: mapa (`maps`), galho (`nodes`), raiz (galho sem pai), aula, exempl
 - `pnpm test:e2e`: Playwright
 - `pnpm supabase start`: Supabase local; precisa do Docker aberto. E-mails de teste em http://127.0.0.1:54324, e o Turnstile usa as chaves de teste da Cloudflare, que sempre aprovam
 - `pnpm db:generate --name <nome>`: cria a migração a partir do esquema
-- `pnpm db:migrate`: aplica no banco local. Produção migra só pelo GitHub Actions
+- `pnpm db:migrate`: aplica no banco local. Produção vai migrar só pelo GitHub Actions, que ainda não existe: até lá, não migre produção
 
 Uma tarefa está pronta quando `pnpm check` passa e a mudança foi vista funcionando no navegador (skill `next-dev-loop`). Mostre a saída dos dois.
 
@@ -26,6 +26,7 @@ Uma tarefa está pronta quando `pnpm check` passa e a mudança foi vista funcion
 - `src/db`: esquema e `withUser()`. `drizzle/`: migrações; não edite uma que já foi aplicada
 - `src/ai`: prompts e modelos. Trocar de modelo é mexer só em `src/ai/models.ts`
 - `src/features/map`: posições (`layout.ts`), galho, mapa e leitura do streaming (`use-expand.ts`)
+- `tests/`: testes com simulação ou banco. Teste de função pura fica ao lado do arquivo
 - `src/lib/auth.ts`: `getUser()` para rotas; `requireUser()` para páginas e ações, que manda para `/login` ou `/login/mfa` quando falta algo
 
 ## Segurança
@@ -58,7 +59,7 @@ Segredos e registros:
 
 ## Banco
 
-O Drizzle 1.0 (rc) mudou muito. Carregue a skill `drizzle` antes de mexer no esquema.
+O Drizzle 1.0 (rc) mudou muito. Confira a documentação da versão 1.0 antes de mexer no esquema.
 
 - Tabela nova: `pgTable.withRLS`, `user_id` com `default auth.uid()`, `ownerOnly()`, `mfaRequired()`, chave estrangeira composta com `user_id`, `grant` em migração e teste de isolamento em `tests/rls.test.ts`.
 - `defineRelations` no lugar de `relations()`; `drizzle-orm/zod` no lugar de `drizzle-zod`.
@@ -87,21 +88,21 @@ O Drizzle 1.0 (rc) mudou muito. Carregue a skill `drizzle` antes de mexer no esq
 ## Next.js
 
 - Não ligue `cacheComponents` nem `partialPrefetching`: a CSP com nonce exige página dinâmica.
-- A CSP fica em `src/proxy.ts`. Se mudar, explique o motivo e teste com `pnpm build && pnpm start`, sem aviso de CSP no console.
+- A CSP fica em `src/proxy.ts`. Se mudar, explique o motivo e teste com `pnpm build && pnpm start`, sem aviso de CSP no console. Os dois exigem `APP_URL`, `TURNSTILE_SITE_KEY` e `DATABASE_CA`, e um banco com TLS: com o Supabase local não funcionam.
 - Mantenha `drizzle-orm` em `serverExternalPackages`; sem isso o banco falha com `no transport`.
 
 ## Skills
 
 | Antes de mexer em | Carregue |
 | --- | --- |
-| Esquema, migração, consulta | `drizzle` e `supabase-postgres-best-practices` |
+| Esquema, migração, consulta | `supabase-postgres-best-practices` |
 | Login, sessão, segunda etapa, RLS | `supabase` |
-| Chamada de IA e streaming | `ai-sdk` |
+| Chamada de IA e streaming | não há skill: leia `node_modules/ai/docs` |
 | Componente e formulário | `shadcn` e `vercel-react-best-practices` |
 | Revisão de tela e acessibilidade | `web-design-guidelines` |
 | Conferência no navegador | `next-dev-loop` |
 
-Se a skill e este arquivo discordarem, siga este arquivo e me avise.
+As migrações saem do Drizzle, não do `supabase db pull` que a skill `supabase` sugere. Se a skill e este arquivo discordarem, siga este arquivo e me avise.
 
 ## Como trabalhar
 

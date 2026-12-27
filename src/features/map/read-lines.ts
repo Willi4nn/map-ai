@@ -1,4 +1,4 @@
-import type { Quota } from "@/data/nodes";
+import type { Quota } from "@/data/quota";
 
 export type GenerationState =
   | "idle"

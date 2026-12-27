@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { AuthState } from "./actions";
+import { PASSWORD_MIN } from "./schemas";
 
 type InputProps = React.ComponentProps<typeof Input> & {
   id: string;
@@ -48,8 +49,8 @@ export function NewPasswordField(props: Partial<InputProps>) {
       label="Senha"
       type="password"
       autoComplete="new-password"
-      minLength={12}
-      hint="Use pelo menos 12 caracteres. Uma frase funciona bem."
+      minLength={PASSWORD_MIN}
+      hint={`Use pelo menos ${PASSWORD_MIN} caracteres. Uma frase funciona bem.`}
       {...props}
     />
   );

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { Branch } from "@/lib/branch";
 import { acceptSuggestion } from "./actions";
-import type { Branch } from "./branch-node";
 import { useStream } from "./use-stream";
 
 export type Suggestion = { id: string; title: string; summary: string };

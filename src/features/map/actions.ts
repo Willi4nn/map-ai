@@ -11,22 +11,26 @@ import {
   gradeQuiz,
   type QuizResult,
 } from "@/data/nodes";
+import type { Quota } from "@/data/quota";
 import { requireUser } from "@/lib/auth";
-import type { Branch } from "./branch-node";
+import type { Branch } from "@/lib/branch";
+import { errorName } from "@/lib/error-name";
 
 const topicSchema = z.string().trim().min(2).max(500);
 
-/** Devolve false se não deu certo; se deu, leva para o mapa novo. */
-export async function startMap(topic: string): Promise<false> {
+/** Se deu certo, leva para o mapa novo. Se não, devolve false ou a cota que acabou. */
+export async function startMap(topic: string): Promise<false | Quota> {
   const user = await requireUser();
   const parsed = topicSchema.safeParse(topic);
   if (!parsed.success) return false;
 
   let id: string;
   try {
-    id = await createMap(user, parsed.data);
+    const created = await createMap(user, parsed.data);
+    if ("quota" in created) return created.quota;
+    id = created.id;
   } catch (error) {
-    console.error("map.create", error instanceof Error ? error.name : "erro");
+    console.error("map.create", errorName(error));
     return false;
   }
   revalidatePath("/", "layout");
@@ -41,7 +45,7 @@ export async function loadContent(nodeId: string): Promise<Content | null> {
   try {
     return await getContent(user, id.data);
   } catch (error) {
-    console.error("content.load", error instanceof Error ? error.name : "erro");
+    console.error("content.load", errorName(error));
     return null;
   }
 }
@@ -60,7 +64,7 @@ export async function submitQuiz(
   try {
     return await gradeQuiz(user, id.data, chosen.data, new Date());
   } catch (error) {
-    console.error("quiz.grade", error instanceof Error ? error.name : "erro");
+    console.error("quiz.grade", errorName(error));
     return null;
   }
 }
@@ -82,10 +86,7 @@ export async function acceptSuggestion(
   try {
     return await addMainBranch(user, id.data, parsed.data);
   } catch (error) {
-    console.error(
-      "coverage.accept",
-      error instanceof Error ? error.name : "erro",
-    );
+    console.error("coverage.accept", errorName(error));
     return null;
   }
 }

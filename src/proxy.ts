@@ -17,7 +17,7 @@ const buildCsp = (nonce: string) =>
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "style-src-attr 'unsafe-inline'", // shadcn e React Flow usam style="" no HTML
-    "img-src 'self' data: blob: https://lh3.googleusercontent.com", // avatar do Google
+    "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'",
     "frame-src https://challenges.cloudflare.com", // Turnstile
@@ -29,7 +29,7 @@ const buildCsp = (nonce: string) =>
   ].join("; ");
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const isApi = pathname.startsWith("/api/");
 
   // API só atende chamada feita pelo próprio site.
@@ -41,6 +41,9 @@ export async function proxy(request: NextRequest) {
   const csp = buildCsp(nonce);
   request.headers.set("x-nonce", nonce);
   request.headers.set("Content-Security-Policy", csp);
+  // Para o requireUser() saber aonde voltar. Baixar arquivo volta para o mapa.
+  const path = pathname.replace(/\/export$/, "") + search;
+  request.headers.set("x-path", path);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -69,9 +72,11 @@ export async function proxy(request: NextRequest) {
   );
 
   if (!data?.claims && !isPublic) {
+    const login = new URL("/login", request.url);
+    if (path !== "/") login.searchParams.set("next", path);
     const denied = isApi
       ? NextResponse.json({ error: "unauthorized" }, { status: 401 })
-      : NextResponse.redirect(new URL("/login", request.url));
+      : NextResponse.redirect(login);
     for (const cookie of response.cookies.getAll()) denied.cookies.set(cookie);
     return denied;
   }

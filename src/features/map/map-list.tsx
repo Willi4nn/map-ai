@@ -2,8 +2,8 @@
 
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
+import type { Branch } from "@/lib/branch";
 import { cn } from "@/lib/utils";
-import type { Branch } from "./branch-node";
 import { branchLabel, type Progress, STATUS } from "./tree";
 import { useCollapsed } from "./use-collapsed";
 

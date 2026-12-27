@@ -1,24 +1,14 @@
 import "server-only";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { type Session, type Tx, withUser } from "@/db/client";
 import { maps, nodeContents, nodeMessages, nodes } from "@/db/schema";
-import type { Branch } from "@/features/map/branch-node";
-import { outline } from "@/features/map/tree";
+import { type Branch, outline } from "@/lib/branch";
 import { afterQuiz, grade, type Study } from "@/lib/review";
 import { AnswerKey, LessonBody, PublicQuiz } from "./content-body";
+import { AI_QUOTAS, consumeQuota } from "./quota";
 
 const LIMITS = { branches: 300, depth: 12 };
-const QUOTAS = [
-  { scope: "minute", bucket: "ai:minuto", max: 10, window: "1 minute" },
-  { scope: "day", bucket: "ai:dia", max: 200, window: "1 day" },
-] as const;
-
 export type NewNode = typeof nodes.$inferInsert;
-export type Quota = {
-  scope: "minute" | "day";
-  limit: number;
-  resetsAt: string;
-};
 export type QuizQuestion = { question: string; options: string[] };
 export type QuizItem = QuizQuestion & { answer: number };
 export type Message = {
@@ -33,25 +23,43 @@ export type Content = {
   messages: Message[];
 };
 
-/** Desconta um uso de cada janela. Devolve a janela que acabou, ou null. */
-async function consumeQuota(tx: Tx): Promise<Quota | null> {
-  for (const { scope, bucket, max, window } of QUOTAS) {
-    const { rows } = await tx.execute<{ ok: boolean; resets: number }>(sql`
-      select private.consume_quota(${bucket}, ${max}::integer, ${window}::interval) as ok,
-             extract(epoch from ${window}::interval + date_bin(${window}::interval, now(),
-               timestamptz '2000-01-01 00:00:00+00'))::integer as resets`);
-    const row = rows[0];
-    if (!row?.ok) {
-      const resetsAt = new Date((row?.resets ?? 0) * 1000).toISOString();
-      return { scope, limit: max, resetsAt };
-    }
-  }
-  return null;
+// Quem grava mexe primeiro no mapa e só depois nos galhos: a mesma ordem em todo
+// lugar evita que duas gravações travem uma à outra.
+
+/** Marca o uso do mapa e o trava até o fim da transação. */
+async function touchMap(tx: Tx, mapId: string): Promise<boolean> {
+  const rows = await tx
+    .update(maps)
+    .set({ updatedAt: sql`now()` })
+    .where(eq(maps.id, mapId))
+    .returning({ id: maps.id });
+  return rows.length > 0;
 }
+
+const touchMapOf = (tx: Tx, nodeId: string) =>
+  tx
+    .update(maps)
+    .set({ updatedAt: sql`now()` })
+    .where(
+      inArray(
+        maps.id,
+        tx.select({ id: nodes.mapId }).from(nodes).where(eq(nodes.id, nodeId)),
+      ),
+    );
+
+/** Posição depois do último filho de `parentId`. */
+const positionAfter = (
+  all: { parentId: string | null; position: number }[],
+  parentId: string | null | undefined,
+) =>
+  Math.max(
+    -1,
+    ...all.filter((n) => n.parentId === parentId).map((n) => n.position),
+  ) + 1;
 
 /** Desconta a cota e lê onde o galho está no mapa. */
 async function begin(tx: Tx, nodeId: string) {
-  const quota = await consumeQuota(tx);
+  const quota = await consumeQuota(tx, AI_QUOTAS);
   if (quota) return { status: "quota", quota } as const;
 
   const [node] = await tx.select().from(nodes).where(eq(nodes.id, nodeId));
@@ -114,6 +122,7 @@ export function startExpansion(user: Session, nodeId: string) {
     return {
       status: "ok",
       node,
+      room: LIMITS.branches - total,
       context: { path, siblings, children },
     } as const;
   });
@@ -165,7 +174,7 @@ export function startQuiz(user: Session, nodeId: string) {
 /** Desconta a cota e lê só os títulos do mapa. */
 export function startCoverage(user: Session, mapId: string) {
   return withUser(user, async (tx) => {
-    const quota = await consumeQuota(tx);
+    const quota = await consumeQuota(tx, AI_QUOTAS);
     if (quota) return { status: "quota", quota } as const;
 
     const all = await tx
@@ -194,6 +203,7 @@ export function addMainBranch(
   { title, summary }: { title: string; summary: string },
 ): Promise<Branch | "limit" | null> {
   return withUser(user, async (tx) => {
+    if (!(await touchMap(tx, mapId))) return null;
     const all = await tx
       .select({
         id: nodes.id,
@@ -206,17 +216,13 @@ export function addMainBranch(
     if (!root) return null;
     if (all.length >= LIMITS.branches) return "limit";
 
-    const last = Math.max(
-      -1,
-      ...all.filter((n) => n.parentId === root.id).map((n) => n.position),
-    );
     const [branch] = await tx
       .insert(nodes)
       .values({
         mapId,
         parentId: root.id,
         depth: 1,
-        position: last + 1,
+        position: positionAfter(all, root.id),
         title,
         summary,
       })
@@ -233,8 +239,28 @@ export function addMainBranch(
   });
 }
 
-export function saveBranches(user: Session, rows: NewNode[]) {
-  return withUser(user, (tx) => tx.insert(nodes).values(rows));
+/**
+ * Grava os subgalhos de um galho. Limite e posição são conferidos de novo: outra
+ * aba pode ter gravado durante a geração. Falso quando não cabem mais.
+ */
+export function saveBranches(
+  user: Session,
+  mapId: string,
+  rows: NewNode[],
+): Promise<boolean> {
+  return withUser(user, async (tx) => {
+    if (!(await touchMap(tx, mapId))) return false;
+    const all = await tx
+      .select({ parentId: nodes.parentId, position: nodes.position })
+      .from(nodes)
+      .where(eq(nodes.mapId, mapId));
+    if (all.length + rows.length > LIMITS.branches) return false;
+    const first = positionAfter(all, rows[0]?.parentId);
+    await tx
+      .insert(nodes)
+      .values(rows.map((row, i) => ({ ...row, position: first + i })));
+    return true;
+  });
 }
 
 function saveContent(
@@ -258,6 +284,7 @@ function saveContent(
 /** Grava a aula. Quem gera a aula já está com ela aberta: começou a aprender. */
 export function saveLesson(user: Session, nodeId: string, markdown: string) {
   return withUser(user, async (tx) => {
+    await touchMapOf(tx, nodeId);
     await saveContent(tx, nodeId, "lesson", { markdown });
     await tx
       .update(nodes)
@@ -270,7 +297,11 @@ export const saveQuiz = (
   user: Session,
   nodeId: string,
   questions: QuizItem[],
-) => withUser(user, (tx) => saveContent(tx, nodeId, "quiz", { questions }));
+) =>
+  withUser(user, async (tx) => {
+    await touchMapOf(tx, nodeId);
+    await saveContent(tx, nodeId, "quiz", { questions });
+  });
 
 export type QuizResult = {
   /** Certo ou errado, na ordem das questões. A opção certa não vai junto. */
@@ -286,6 +317,7 @@ export function gradeQuiz(
   now: Date,
 ): Promise<QuizResult | "stale" | null> {
   return withUser(user, async (tx) => {
+    await touchMapOf(tx, nodeId);
     // Trava o galho: dois envios juntos não podem pular um intervalo.
     const [node] = await tx
       .select({ reviewStep: nodes.reviewStep, reviewAt: nodes.reviewAt })
@@ -328,8 +360,9 @@ export function saveAnswer(
   const answeredAt = new Date(
     Math.max(Date.now(), question.askedAt.getTime() + 1),
   );
-  return withUser(user, (tx) =>
-    tx.insert(nodeMessages).values([
+  return withUser(user, async (tx) => {
+    await touchMapOf(tx, nodeId);
+    await tx.insert(nodeMessages).values([
       {
         nodeId,
         role: "user",
@@ -342,8 +375,8 @@ export function saveAnswer(
         content: answer,
         createdAt: answeredAt,
       },
-    ]),
-  );
+    ]);
+  });
 }
 
 /** Aula, quiz sem gabarito e as últimas mensagens do galho. */

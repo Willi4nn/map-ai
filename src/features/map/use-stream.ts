@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { Quota } from "@/data/nodes";
+import type { Quota } from "@/data/quota";
 import { type GenerationState, readLines, readQuota } from "./read-lines";
 
 type End = { type: "done" | "refused" | "error" };

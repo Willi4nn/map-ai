@@ -1,3 +1,4 @@
+import type { BranchStatus } from "./branch";
 import { dayNumber, midnightIn } from "./calendar";
 
 /** Dias até a próxima revisão. São um ponto de partida: ajuste com o uso. */
@@ -5,7 +6,7 @@ export const INTERVALS = [1, 3, 7, 14, 30];
 export const PASSING = 4;
 
 export type Study = {
-  status: "new" | "learning" | "mastered";
+  status: BranchStatus;
   /** Quantos intervalos já foram agendados em seguida. 0 é "nunca revisou". */
   reviewStep: number;
   reviewAt: Date | null;

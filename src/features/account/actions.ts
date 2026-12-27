@@ -18,6 +18,7 @@ import {
   newPasswordSchema,
 } from "@/features/auth/schemas";
 import { hasRecentSignIn, requireUser } from "@/lib/auth";
+import { errorName } from "@/lib/error-name";
 import { createClient, createStatelessClient } from "@/lib/supabase/server";
 
 const PAGE = "/account/security";
@@ -312,10 +313,7 @@ export async function deleteAccount(
   try {
     await deleteOwnAccount(user);
   } catch (cause) {
-    console.error(
-      "account.delete",
-      cause instanceof Error ? cause.name : "erro",
-    );
+    console.error("account.delete", errorName(cause));
     return { error: UNAVAILABLE };
   }
   const supabase = await createClient();

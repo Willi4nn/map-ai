@@ -2,8 +2,7 @@ import "server-only";
 import type { LanguageModel } from "ai";
 import { Output, streamText } from "ai";
 import { z } from "zod";
-import { logFailure } from "./log-failure";
-import { models, providerOptions, timeout } from "./models";
+import { defaults, models } from "./models";
 
 // A certa vem separada das erradas: quem embaralha e guarda o gabarito é a rota.
 const Question = z.object({
@@ -28,14 +27,11 @@ export function createQuiz(
   model: LanguageModel = models.quiz,
 ) {
   return streamText({
+    ...defaults,
     model,
     instructions: SYSTEM,
     prompt: JSON.stringify(context),
     output: Output.array({ element: Question }),
-    providerOptions,
-    timeout,
-    maxOutputTokens: 8000, // o raciocínio também conta aqui
     abortSignal,
-    onError: logFailure, // quem consome o stream trata; aqui só registra o motivo
   });
 }

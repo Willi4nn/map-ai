@@ -20,7 +20,8 @@ export async function POST(
   const start = await startExpansion(user, id.data);
   if (start.status !== "ok") return refuse(start);
 
-  const { node, context } = start;
+  const { node, room, context } = start;
+  const max = Math.min(MAX_BRANCHES, room);
   const result = expandBranch(context, req.signal);
   const rows: NewNode[] = [];
 
@@ -32,7 +33,7 @@ export async function POST(
     async receive(send) {
       // Enquanto chega, o galho é provisório: o cliente mostra tracejado.
       for await (const { title, summary } of result.elementStream) {
-        if (rows.length === MAX_BRANCHES) continue; // passou do pedido: ignora o excesso
+        if (rows.length === max) continue; // passou do pedido: ignora o excesso
         const branch = {
           id: crypto.randomUUID(),
           parentId: node.id,
@@ -48,8 +49,7 @@ export async function POST(
     async save() {
       await result.output; // rejeita se o JSON veio quebrado
       if (rows.length === 0) return false;
-      await saveBranches(user, rows);
-      return true;
+      return saveBranches(user, node.mapId, rows);
     },
   });
 }

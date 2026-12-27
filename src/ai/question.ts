@@ -1,8 +1,7 @@
 import "server-only";
 import type { LanguageModel } from "ai";
 import { streamText } from "ai";
-import { logFailure } from "./log-failure";
-import { models, providerOptions, timeout } from "./models";
+import { defaults, models } from "./models";
 
 const SYSTEM = `Você tira dúvidas de quem estuda um galho de um mapa mental. Responda em português do Brasil.
 O galho é o último item de "path"; "lesson" é a aula dele, se já existir, e "history" são as mensagens anteriores.
@@ -24,13 +23,10 @@ export function answerQuestion(
   model: LanguageModel = models.question,
 ) {
   return streamText({
+    ...defaults,
     model,
     instructions: SYSTEM,
     prompt: JSON.stringify(context),
-    providerOptions,
-    timeout,
-    maxOutputTokens: 8000, // o raciocínio também conta aqui
     abortSignal,
-    onError: logFailure, // quem consome o stream trata; aqui só registra o motivo
   });
 }

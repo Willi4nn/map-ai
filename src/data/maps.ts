@@ -2,8 +2,9 @@ import "server-only";
 import { and, asc, desc, eq, lte } from "drizzle-orm";
 import { type Session, withUser } from "@/db/client";
 import { maps, nodeContents, nodes } from "@/db/schema";
-import type { Branch } from "@/features/map/branch-node";
+import type { Branch } from "@/lib/branch";
 import { LessonBody } from "./content-body";
+import { consumeQuota, MAP_QUOTAS, type Quota } from "./quota";
 
 export type MapSummary = { id: string; title: string; updatedAt: Date };
 
@@ -47,16 +48,21 @@ export function getMap(
 }
 
 /** Cria o mapa só com a raiz. Quem aprofunda a raiz é a tela do mapa. */
-export function createMap(user: Session, topic: string): Promise<string> {
+export function createMap(
+  user: Session,
+  topic: string,
+): Promise<{ id: string } | { quota: Quota }> {
   const title = topic.length > 80 ? `${topic.slice(0, 79)}…` : topic;
 
   return withUser(user, async (tx) => {
+    const quota = await consumeQuota(tx, MAP_QUOTAS);
+    if (quota) return { quota };
     const [map] = await tx
       .insert(maps)
       .values({ title, topic })
       .returning({ id: maps.id });
     await tx.insert(nodes).values({ mapId: map.id, title });
-    return map.id;
+    return { id: map.id };
   });
 }
 

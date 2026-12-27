@@ -2,8 +2,7 @@ import "server-only";
 import type { LanguageModel } from "ai";
 import { Output, streamText } from "ai";
 import { z } from "zod";
-import { logFailure } from "./log-failure";
-import { models, providerOptions, timeout } from "./models";
+import { defaults, models } from "./models";
 
 const Suggestion = z.object({
   title: z.string().trim().min(1).describe("Nome do galho, até 6 palavras"),
@@ -30,14 +29,11 @@ export function findGaps(
   model: LanguageModel = models.coverage,
 ) {
   return streamText({
+    ...defaults,
     model,
     instructions: SYSTEM,
     prompt: JSON.stringify(context),
     output: Output.array({ element: Suggestion }),
-    providerOptions,
-    timeout,
-    maxOutputTokens: 8000, // o raciocínio também conta aqui
     abortSignal,
-    onError: logFailure, // quem consome o stream trata; aqui só registra o motivo
   });
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { layoutMap, type MapNode, NODE_HEIGHT, NODE_WIDTH } from "./layout";
+import type { MapNode } from "@/lib/branch";
+import { layoutMap, NODE_HEIGHT, NODE_WIDTH } from "./layout";
 import { initialCollapsed, neighbor } from "./tree";
 
 const node = (id: string, parentId: string | null, position = 0): MapNode => ({

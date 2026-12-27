@@ -10,7 +10,7 @@ import {
 import { useSyncExternalStore } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import type { Quota } from "@/data/nodes";
+import type { Quota } from "@/data/quota";
 
 export type Status =
   | "idle"

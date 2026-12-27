@@ -1,65 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { Quota } from "@/data/nodes";
-import type { Branch } from "./branch-node";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { Branch } from "@/lib/branch";
 import { latestBranches, rememberBranches } from "./map-memory";
-import { type GenerationState, readLines, readQuota } from "./read-lines";
+import { useStream } from "./use-stream";
 
-type StreamEvent =
-  | { type: "node"; node: Branch }
-  | { type: "done" | "refused" | "error" };
+type StreamEvent = { type: "node"; node: Branch };
 
 export function useExpand(initial: Branch[], copy: string) {
+  const { run, ...stream } = useStream();
   const [saved, setSaved] = useState(() => latestBranches(copy, initial));
   useEffect(() => {
     if (saved !== initial) rememberBranches(copy, saved);
   }, [copy, initial, saved]);
   const [draft, setDraft] = useState<Branch[]>([]);
-  const [state, setState] = useState<GenerationState>("idle");
-  const [quota, setQuota] = useState<Quota | null>(null);
-  const running = useRef<AbortController>(null);
+
+  // Saiu do mapa: cancela. Sem isso o servidor gravaria galhos que a cópia
+  // guardada da página não tem. A espera é pelo Strict Mode, que desmonta e
+  // monta de novo na hora.
+  const mounted = useRef(false);
+  const stop = useEffectEvent(() => stream.stop());
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      setTimeout(() => {
+        if (!mounted.current) stop();
+      });
+    };
+  }, []);
 
   async function expand(id: string) {
-    running.current?.abort();
-    const current = new AbortController();
-    running.current = current;
+    const received: Branch[] = [];
     setDraft([]);
-    setState("loading");
-    try {
-      const res = await fetch(`/api/nodes/${id}/expand`, {
-        method: "POST",
-        signal: current.signal,
-      });
-      if (res.status === 429) {
-        setQuota(await readQuota(res));
-        return setState("quota");
-      }
-      if (res.status === 409) return setState("limit");
-      if (!res.ok || !res.body) return setState("error");
-
-      const received: Branch[] = [];
-      for await (const event of readLines<StreamEvent>(res.body)) {
-        if (event.type === "node") {
-          received.push(event.node);
-          setDraft([...received]);
-        }
-        if (event.type === "done") {
-          // Os dois juntos: o finally só roda depois que o leitor fecha, e até lá
-          // cada galho apareceria em dobro.
-          setSaved((old) => [...old, ...received]);
-          setDraft([]);
-          return setState("idle");
-        }
-        if (event.type === "refused") return setState("refused");
-      }
-      setState("error"); // acabou sem "done": nada foi gravado
-    } catch {
-      if (running.current === current)
-        setState(current.signal.aborted ? "idle" : "error");
-    } finally {
-      if (running.current === current) setDraft([]);
-    }
+    const isCurrent = await run<StreamEvent>(
+      `/api/nodes/${id}/expand`,
+      null,
+      ({ node }) => {
+        received.push(node);
+        setDraft([...received]);
+      },
+      () => {
+        // Os dois juntos, para nenhum galho aparecer em dobro.
+        setSaved((old) => [...old, ...received]);
+        setDraft([]);
+      },
+    );
+    if (isCurrent) setDraft([]);
   }
 
   /** Galho gravado por fora da geração: sugestão aceita. */
@@ -68,15 +55,5 @@ export function useExpand(initial: Branch[], copy: string) {
   const update = (id: string, change: Partial<Branch>) =>
     setSaved((old) => old.map((b) => (b.id === id ? { ...b, ...change } : b)));
 
-  return {
-    add,
-    update,
-    saved,
-    draft,
-    state,
-    quota,
-    expand,
-    stop: () => running.current?.abort(),
-    reset: () => setState("idle"),
-  };
+  return { ...stream, add, update, saved, draft, expand };
 }

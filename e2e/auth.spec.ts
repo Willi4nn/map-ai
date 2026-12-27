@@ -173,7 +173,8 @@ test("MFA: só com a senha, nenhum mapa aparece", async ({ page, baseURL }) => {
     .getByLabel("Código de 6 números")
     .fill(appCode(secret, Date.now() + 30_000));
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(home(page)).toBeVisible();
+  // Volta para a última página pedida antes do código.
+  await expect(page).toHaveURL(new RegExp(`${SECURITY}$`));
   // Os galhos simulados não vão para o banco: só a raiz volta.
   await page.goto(map);
   await expect(

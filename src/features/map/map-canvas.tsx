@@ -16,7 +16,8 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { type Branch, type BranchFlowNode, BranchNode } from "./branch-node";
+import type { Branch } from "@/lib/branch";
+import { type BranchFlowNode, BranchNode } from "./branch-node";
 import { layoutMap, NODE_HEIGHT, NODE_WIDTH } from "./layout";
 import { type ArrowKey, branchLabel, neighbor, type Progress } from "./tree";
 import { useCollapsed } from "./use-collapsed";

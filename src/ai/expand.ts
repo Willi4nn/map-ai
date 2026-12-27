@@ -2,8 +2,7 @@ import "server-only";
 import type { LanguageModel } from "ai";
 import { Output, streamText } from "ai";
 import { z } from "zod";
-import { logFailure } from "./log-failure";
-import { models, providerOptions, timeout } from "./models";
+import { defaults, models } from "./models";
 
 // Sem limite de tamanho aqui: um título longo derrubaria a geração inteira. Quem corta é a rota.
 const Branch = z.object({
@@ -33,14 +32,11 @@ export function expandBranch(
   model: LanguageModel = models.branches,
 ) {
   return streamText({
+    ...defaults,
     model,
     instructions: SYSTEM,
     prompt: JSON.stringify(context),
     output: Output.array({ element: Branch }),
-    providerOptions,
-    timeout,
-    maxOutputTokens: 8000, // o raciocínio também conta aqui
     abortSignal,
-    onError: logFailure, // quem consome o stream trata; aqui só registra o motivo
   });
 }

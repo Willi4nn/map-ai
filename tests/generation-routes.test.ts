@@ -11,8 +11,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth", () => ({ getUser: mocks.getUser }));
 vi.mock("@/ai/models", () => ({
-  providerOptions: {},
-  timeout: { totalMs: 300 },
+  defaults: { timeout: { totalMs: 300 } },
   models: new Proxy({}, { get: () => mocks.model.current }),
 }));
 vi.mock("@/data/nodes", () => ({
@@ -21,7 +20,7 @@ vi.mock("@/data/nodes", () => ({
   startQuestion: mocks.start,
   startQuiz: mocks.start,
   startCoverage: mocks.start,
-  saveBranches: (_: unknown, rows: unknown) => mocks.save(rows),
+  saveBranches: (_: unknown, _map: string, rows: unknown) => mocks.save(rows),
   saveLesson: (_: unknown, id: string, text: string) => mocks.save(id, text),
   saveAnswer: (_: unknown, id: string, asked: unknown, text: string) =>
     mocks.save(id, asked, text),
@@ -124,11 +123,12 @@ const questions = (count: number) =>
 beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
-  mocks.save.mockReset().mockResolvedValue(undefined);
+  mocks.save.mockReset().mockResolvedValue(true);
   mocks.getUser.mockReset().mockResolvedValue({ sub: "u", aal: "aal1" });
   mocks.start.mockReset().mockResolvedValue({
     status: "ok",
     node: { id: ID, mapId: MAP, depth: 1 },
+    room: 299,
     context: { path: ["Tema"], siblings: [], children: ["Já existe"] },
   });
 });
@@ -224,6 +224,24 @@ describe("aprofundar", () => {
     const lines = await linesOf(await call(expand));
     expect(lines).toHaveLength(8);
     expect(mocks.save.mock.calls[0][0]).toHaveLength(7);
+  });
+
+  it("quase cheio: só gera o que ainda cabe", async () => {
+    mocks.start.mockResolvedValue({
+      ...(await mocks.start()),
+      room: 2,
+    });
+    aiWrites(elements(branches(5)));
+    const lines = await linesOf(await call(expand));
+    expect(lines).toHaveLength(3);
+    expect(mocks.save.mock.calls[0][0]).toHaveLength(2);
+  });
+
+  it("outra aba encheu o mapa: termina em erro", async () => {
+    aiWrites(elements(branches(3)));
+    mocks.save.mockResolvedValue(false);
+    const lines = await linesOf(await call(expand));
+    expect(lines.at(-1)).toEqual({ type: "error" });
   });
 
   it.each([

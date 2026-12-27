@@ -22,7 +22,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopBar } from "@/features/shell/top-bar";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import type { Branch } from "./branch-node";
+import type { Branch } from "@/lib/branch";
 import { BranchPanel, type PanelTab } from "./branch-panel";
 import { Composer } from "./composer";
 import { MapCanvas } from "./map-canvas";

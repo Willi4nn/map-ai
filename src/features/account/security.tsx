@@ -66,7 +66,7 @@ function Section({
         <h2 id={id} className="font-medium">
           {title}
         </h2>
-        <p className="break-words text-muted-foreground text-sm">
+        <p className="wrap-break-word text-muted-foreground text-sm">
           {description}
         </p>
       </div>
@@ -246,7 +246,7 @@ function RemoveDevice({ id, name }: Device) {
   return (
     <li className="rounded-lg border p-3">
       <details>
-        <summary className="cursor-pointer break-words rounded-sm font-medium text-sm">
+        <summary className="cursor-pointer wrap-break-word rounded-sm font-medium text-sm">
           {name}
         </summary>
         <form action={action} className="pt-3">

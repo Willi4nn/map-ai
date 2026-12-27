@@ -1,6 +1,6 @@
 import { hierarchy, tree } from "d3-hierarchy";
+import type { MapNode } from "@/lib/branch";
 
-export type MapNode = { id: string; parentId: string | null; position: number };
 export type Placed = { id: string; x: number; y: number; side: -1 | 1 };
 
 export const NODE_WIDTH = 240;

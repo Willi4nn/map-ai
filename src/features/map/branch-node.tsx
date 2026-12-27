@@ -1,17 +1,8 @@
 "use client";
 
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
+import type { Branch } from "@/lib/branch";
 import type { Progress } from "./tree";
-
-export type Branch = {
-  id: string;
-  parentId: string | null;
-  title: string;
-  summary: string;
-  position: number;
-  status: "new" | "learning" | "mastered";
-  reviewAt?: Date | null;
-};
 
 type Data = {
   branch: Branch;

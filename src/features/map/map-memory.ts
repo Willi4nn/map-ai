@@ -1,6 +1,6 @@
 "use client";
 
-import type { Branch } from "./branch-node";
+import type { Branch } from "@/lib/branch";
 
 // Ao "voltar", o Next mostra a cópia da página que ele guardou, sem o que mudou
 // depois. router.refresh() resolveria, mas mudar a URL enquanto ele roda recarrega

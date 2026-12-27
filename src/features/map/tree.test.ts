@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { nextBranch, outline, progressOf, reveal } from "./tree";
+import { outline } from "@/lib/branch";
+import { nextBranch, progressOf, reveal } from "./tree";
 
 type Status = "new" | "learning" | "mastered";
 const node = (

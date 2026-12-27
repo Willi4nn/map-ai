@@ -1,8 +1,7 @@
 import "server-only";
 import type { LanguageModel } from "ai";
 import { streamText } from "ai";
-import { logFailure } from "./log-failure";
-import { models, providerOptions, timeout } from "./models";
+import { defaults, models } from "./models";
 
 const SYSTEM = `Você é um professor paciente. Escreva a aula do galho pedido de um mapa mental, em português do Brasil.
 O galho pedido é o último item de "path"; os anteriores são o caminho até ele.
@@ -24,13 +23,10 @@ export function writeLesson(
   model: LanguageModel = models.lesson,
 ) {
   return streamText({
+    ...defaults,
     model,
     instructions: SYSTEM,
     prompt: JSON.stringify(context),
-    providerOptions,
-    timeout,
-    maxOutputTokens: 8000, // o raciocínio também conta aqui
     abortSignal,
-    onError: logFailure, // quem consome o stream trata; aqui só registra o motivo
   });
 }

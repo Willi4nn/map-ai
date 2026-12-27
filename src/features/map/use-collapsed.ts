@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { MapNode } from "./layout";
+import type { MapNode } from "@/lib/branch";
 import { initialCollapsed, reveal } from "./tree";
 
 /** Galhos recolhidos. O escolhido sempre aparece: abre o caminho até ele. */

@@ -7,6 +7,7 @@ import {
   StopIcon,
   TreeStructureIcon,
 } from "@phosphor-icons/react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -19,11 +20,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Content, QuizResult } from "@/data/nodes";
+import type { Branch } from "@/lib/branch";
 import { reviewText } from "@/lib/review";
-import type { Branch } from "./branch-node";
-import { Suggestions } from "./coverage-tab";
 import { Markdown } from "./markdown";
 import { QuizForm } from "./quiz-form";
+import { Suggestions } from "./suggestions";
 import { type Progress, STATUS } from "./tree";
 import type { ContentDraft } from "./use-content";
 import type { Coverage } from "./use-coverage";
@@ -144,6 +145,7 @@ export function BranchPanel({
   onWholeMap,
   composer,
 }: Props) {
+  const [staleQuiz, setStaleQuiz] = useState<string | null>(null);
   const isRoot = branch.parentId === null;
   const subject = isRoot ? "do mapa inteiro" : "deste galho";
   const saved = content === "error" ? null : content;
@@ -312,6 +314,11 @@ export function BranchPanel({
           value="quiz"
           className="min-h-0 overflow-y-auto overscroll-contain p-4"
         >
+          {staleQuiz === branch.id ? (
+            <p role="alert" className="pb-4 text-destructive text-sm">
+              Este quiz mudou em outra aba. Carreguei o novo.
+            </p>
+          ) : null}
           {quiz ? (
             <QuizForm
               key={`${branch.id} ${quiz[0].question}`}
@@ -319,9 +326,18 @@ export function BranchPanel({
               quiz={quiz}
               writing={working === "quiz"}
               disabled={disabled}
-              onGraded={onGraded}
-              onStale={onReload}
-              onNewQuiz={onQuiz}
+              onGraded={(study) => {
+                setStaleQuiz(null);
+                onGraded(study);
+              }}
+              onStale={() => {
+                setStaleQuiz(branch.id);
+                onReload();
+              }}
+              onNewQuiz={() => {
+                setStaleQuiz(null);
+                onQuiz();
+              }}
             />
           ) : !saved ? (
             waiting

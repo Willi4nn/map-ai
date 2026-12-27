@@ -1,6 +1,7 @@
 import "server-only";
 import type { FinishReason } from "ai";
-import type { Quota } from "@/data/nodes";
+import type { Quota } from "@/data/quota";
+import { errorName } from "./error-name";
 
 type Refusal =
   | { status: "quota"; quota: Quota }
@@ -54,8 +55,7 @@ export function streamGeneration(generation: Generation) {
           end = "done";
         if (end !== "done") console.warn(event, id, finish);
       } catch (error) {
-        const name = error instanceof Error ? error.name : "erro";
-        if (!req.signal.aborted) console.error(event, id, name); // sem o texto da pessoa
+        if (!req.signal.aborted) console.error(event, id, errorName(error)); // sem o texto da pessoa
       }
       if (req.signal.aborted) return; // a pessoa cancelou
       send({ type: end });

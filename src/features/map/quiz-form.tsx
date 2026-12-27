@@ -45,8 +45,7 @@ export function QuizForm({
         quiz.map((_, i) => String(data.get(`q${i}`))),
       );
       if (result === "stale") {
-        setProblem("Este quiz mudou em outra aba. Carreguei o novo.");
-        onStale();
+        onStale(); // quem avisa é o painel: este formulário é trocado pelo novo
       } else if (result) {
         setGraded(result);
         onGraded(result.study);

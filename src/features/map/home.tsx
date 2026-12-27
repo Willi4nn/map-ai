@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import type { Quota } from "@/data/quota";
 import { startMap } from "./actions";
 import { Composer } from "./composer";
 import { type DueItem, DueList } from "./due-list";
@@ -25,6 +26,7 @@ export function Home({
 }) {
   const [creating, startCreating] = useTransition();
   const [failed, setFailed] = useState<string | null>(null);
+  const [quota, setQuota] = useState<Quota | null>(null);
   const online = useOnline();
   const router = useRouter();
   // Voltou de um mapa: as revisões vencidas podem ter mudado.
@@ -36,7 +38,9 @@ export function Home({
     startCreating(async () => {
       setFailed(null);
       try {
-        if ((await startMap(topic)) === false) setFailed(topic);
+        const result = await startMap(topic);
+        if (result === false) setFailed(topic);
+        else setQuota(result);
       } catch (error) {
         // O redirecionamento do Next também chega como erro: deixa passar.
         if (error instanceof Error && "digest" in error) throw error;
@@ -44,7 +48,8 @@ export function Home({
       }
     });
 
-  const status: Status = forced ?? (online ? "idle" : "offline");
+  const status: Status =
+    forced ?? (!online ? "offline" : quota ? "quota" : "idle");
   const generating = creating || status === "generating";
   const blocked = status === "offline" || status === "quota";
 
@@ -90,7 +95,12 @@ export function Home({
               onRetry={() => create(failed)}
             />
           ) : (
-            <StatusNotice status={status} what="map" onRetry={() => {}} />
+            <StatusNotice
+              status={status}
+              what="map"
+              quota={quota}
+              onRetry={() => {}}
+            />
           )}
         </div>
         <DueList items={due} />

@@ -1,7 +1,9 @@
 import "server-only";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { isMfaSatisfied } from "@/data/account";
+import { safeNext } from "./safe-next";
 import { createClient } from "./supabase/server";
 
 export type User = { sub: string; aal: string; email: string };
@@ -50,7 +52,9 @@ export const hasRecentSignIn = () => provedRecently();
 
 /** Para páginas e ações: manda para /login ou /login/mfa quando falta algo. */
 export async function requireUser(): Promise<User> {
-  const user = (await getUser()) ?? redirect("/login");
-  if (await needsMfa(user)) redirect("/login/mfa");
-  return user;
+  const user = await getUser();
+  if (user && !(await needsMfa(user))) return user;
+  // Quem preenche é o proxy.ts; o safeNext() cobre quem mandar outro valor.
+  const next = encodeURIComponent(safeNext((await headers()).get("x-path")));
+  redirect(`${user ? "/login/mfa" : "/login"}?next=${next}`);
 }

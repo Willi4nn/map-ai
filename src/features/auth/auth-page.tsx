@@ -14,7 +14,7 @@ export function AuthPage({
         <div className="flex flex-col gap-2">
           <h1 className="text-balance font-semibold text-2xl">{title}</h1>
           {description ? (
-            <p className="break-words text-muted-foreground text-sm">
+            <p className="wrap-break-word text-muted-foreground text-sm">
               {description}
             </p>
           ) : null}

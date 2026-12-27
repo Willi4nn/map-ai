@@ -1,6 +1,5 @@
-import type { MapNode } from "./layout";
+import { type BranchStatus, type MapNode, outline } from "@/lib/branch";
 
-type Status = "new" | "learning" | "mastered";
 export type Progress = { mastered: number; total: number };
 
 export const STATUS = {
@@ -9,24 +8,9 @@ export const STATUS = {
   mastered: "dominado",
 } as const;
 
-/** O mapa em ordem de leitura: cada galho antes dos filhos, pela posição. */
-export function outline<T extends MapNode>(
-  nodes: T[],
-): { node: T; depth: number }[] {
-  const childrenOf = Map.groupBy(
-    nodes.toSorted((a, b) => a.position - b.position),
-    (n) => n.parentId,
-  );
-  const visit = (node: T, depth: number): { node: T; depth: number }[] => [
-    { node, depth },
-    ...(childrenOf.get(node.id) ?? []).flatMap((c) => visit(c, depth + 1)),
-  ];
-  return (childrenOf.get(null) ?? []).flatMap((root) => visit(root, 0));
-}
-
 /** Quantos dos que estão abaixo de cada galho já foram dominados. */
 export function progressOf(
-  nodes: (MapNode & { status: Status })[],
+  nodes: (MapNode & { status: BranchStatus })[],
 ): ReadonlyMap<string, Progress> {
   const progress = new Map<string, Progress>();
   // De trás para a frente, os filhos já estão somados quando chega a vez do pai.
@@ -45,7 +29,7 @@ export function progressOf(
 }
 
 /** Próximo galho da trilha que falta dominar. No fim, volta ao começo. */
-export function nextBranch<T extends MapNode & { status: Status }>(
+export function nextBranch<T extends MapNode & { status: BranchStatus }>(
   nodes: T[],
   currentId: string,
 ): T | null {
@@ -58,7 +42,7 @@ export function nextBranch<T extends MapNode & { status: Status }>(
 
 /** O que o leitor de tela lê em cada galho, no mapa e na lista. */
 export function branchLabel(
-  { title, status }: { title: string; status: Status },
+  { title, status }: { title: string; status: BranchStatus },
   children: number,
   progress: Progress | undefined,
 ) {
