@@ -1,22 +1,28 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthForm } from "@/features/auth/auth-form";
+import { FieldError } from "@/components/ui/field";
+import { env } from "@/env";
+import { AuthPage } from "@/features/auth/auth-page";
+import { LoginForm } from "@/features/auth/forms";
 import { getUser } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Entrar" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  if (await getUser()) redirect("/");
-  const { cadastro } = await searchParams;
+  const { next, erro } = await searchParams;
+  const destination = safeNext(typeof next === "string" ? next : null);
+  if (await getUser()) redirect(destination);
 
   return (
-    <AuthForm
-      mode="login"
-      notice={
-        cadastro === "ok"
-          ? "Cadastro recebido. Entre com seu e-mail e senha."
-          : undefined
-      }
-    />
+    <AuthPage title="Entrar no MapAI">
+      {erro === "google" ? (
+        <FieldError>
+          Não deu para entrar com o Google. Tente de novo, ou use e-mail e
+          senha.
+        </FieldError>
+      ) : null}
+      <LoginForm siteKey={env.TURNSTILE_SITE_KEY} next={destination} />
+    </AuthPage>
   );
 }

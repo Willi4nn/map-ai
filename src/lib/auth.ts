@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { isMfaSatisfied } from "@/data/account";
 import { createClient } from "./supabase/server";
 
 export type User = { sub: string; aal: string; email: string };
@@ -9,14 +10,47 @@ export type User = { sub: string; aal: string; email: string };
 export const getUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data) return null;
+  if (data?.claims.role !== "authenticated") return null;
 
   const { sub, aal, email } = data.claims;
   return { sub, aal: aal ?? "aal1", email: email ?? "" };
 });
 
-/** Para páginas e ações: quem não entrou vai para /login. */
+/** Diz se ainda falta a segunda etapa. Quem decide é o banco, não o cookie. */
+export const needsMfa = cache(
+  async (user: User) => user.aal !== "aal2" && !(await isMfaSatisfied(user)),
+);
+
+const RECENT = 15 * 60; // segundos
+
+/** A pessoa provou quem é há pouco? O horário vem do token e não muda ao renovar. */
+async function provedRecently(method?: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const since = Date.now() / 1000 - RECENT;
+  return (data?.claims.amr ?? []).some(
+    (entry) =>
+      typeof entry !== "string" &&
+      (!method || entry.method === method) &&
+      entry.timestamp >= since,
+  );
+}
+
+/**
+ * O Supabase deixa a sessão aberta por código de e-mail trocar a senha sem a
+ * atual, e por tempo indeterminado: aqui tem prazo.
+ */
+export const hasRecentEmailCode = () => provedRecently("otp");
+
+/**
+ * Para criar um jeito novo de entrar na conta. Sem isso, quem achasse o
+ * navegador aberto ligaria o próprio Google e teria acesso para sempre.
+ */
+export const hasRecentSignIn = () => provedRecently();
+
+/** Para páginas e ações: manda para /login ou /login/mfa quando falta algo. */
 export async function requireUser(): Promise<User> {
-  // A ida para /login/mfa entra junto com a tela de segunda etapa.
-  return (await getUser()) ?? redirect("/login");
+  const user = (await getUser()) ?? redirect("/login");
+  if (await needsMfa(user)) redirect("/login/mfa");
+  return user;
 }

@@ -4,6 +4,7 @@ import {
   CaretUpDownIcon,
   MagnifyingGlassIcon,
   NotePencilIcon,
+  ShieldCheckIcon,
   SignOutIcon,
   UserCircleIcon,
 } from "@phosphor-icons/react";
@@ -161,6 +162,14 @@ export function AppSidebar({ groups, email }: Props) {
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" className="min-w-48">
                 <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    render={
+                      <Link href="/account/security" onClick={closeDrawer} />
+                    }
+                  >
+                    <ShieldCheckIcon aria-hidden />
+                    Segurança da conta
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     disabled={leaving}
                     onClick={() => startLeaving(() => signOut())}
