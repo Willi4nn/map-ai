@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fora do check obrigatório: um alerta novo não pode travar uma correção urgente.
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm audit
+
+  # Este nome é o que a proteção da main exige. Se mudar aqui, mude lá.
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Nada aqui é segredo: banco descartável, chaves de teste da Cloudflare e valores fictícios.
+      SUPABASE_URL: http://127.0.0.1:54321
+      DATABASE_URL: postgresql://mapai_app:ci@127.0.0.1:54322/postgres
+      DATABASE_MIGRATION_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      GOOGLE_GENERATIVE_AI_API_KEY: ficticia
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      GOOGLE_CLIENT_ID: ficticio
+      GOOGLE_CLIENT_SECRET: ficticio
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Supabase local, só com o que o app usa
+        run: |
+          pnpm supabase start -x "realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor"
+          key=$(pnpm --silent supabase status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')
+          test -n "$key"
+          echo "SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+      - name: Papel mapai_app
+        run: |
+          psql "$DATABASE_MIGRATION_URL" -v ON_ERROR_STOP=1 -f supabase/mapai-app.sql \
+            -c "alter role mapai_app password 'ci'"
+      - run: pnpm db:migrate
+
+      - run: pnpm check
+
+      - run: pnpm build
+        env:
+          # O build exige as variáveis de produção, mas não conecta no banco.
+          DATABASE_CA: ficticio
+          APP_URL: https://mapai.example
+          TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+
+      - run: pnpm playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

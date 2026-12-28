@@ -14,7 +14,7 @@ Vocabulário: mapa (`maps`), galho (`nodes`), raiz (galho sem pai), aula e quiz 
 - `pnpm test:e2e`: Playwright
 - `pnpm supabase start`: Supabase local; precisa do Docker aberto. E-mails de teste em http://127.0.0.1:54324, e o Turnstile usa as chaves de teste da Cloudflare, que sempre aprovam
 - `pnpm db:generate --name <nome>`: cria a migração a partir do esquema
-- `pnpm db:migrate`: aplica no banco local. Produção vai migrar só pelo GitHub Actions, que ainda não existe: até lá, não migre produção
+- `pnpm db:migrate`: aplica no banco local. Produção migra só pelo workflow `production.yml`, com aprovação; veja `docs/operacao.md`
 
 Uma tarefa está pronta quando `pnpm check` passa e a mudança foi vista funcionando no navegador (skill `next-dev-loop`). Mostre a saída dos dois.
 
