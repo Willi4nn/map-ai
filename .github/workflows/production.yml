@@ -1,0 +1,92 @@
+name: Produção
+
+# Começa à mão e só segue com a aprovação exigida pelo environment "production".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Um segredo que falta chega vazio: melhor parar aqui do que com o banco já migrado.
+      - name: Conferir se nada falta
+        env:
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          DATABASE_CA: ${{ secrets.DATABASE_CA }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          missing=0
+          for name in SUPABASE_PROJECT_REF DATABASE_MIGRATION_URL DATABASE_CA SUPABASE_ACCESS_TOKEN TURNSTILE_SECRET_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET VERCEL_DEPLOY_HOOK; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta $name no environment production. Veja docs/operacao.md."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+
+      - name: Conferir a configuração do Supabase
+        run: node .github/scripts/check-production-config.mjs
+        env:
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+
+      # O hook publica a ponta da main, não este commit: os dois precisam ser o mesmo.
+      - name: Conferir se a main não mudou
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::error::A main mudou desde o início. Rode o workflow de novo."
+            exit 1
+          fi
+
+      - name: Migração
+        run: pnpm db:migrate
+        env:
+          DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          DATABASE_CA: ${{ secrets.DATABASE_CA }}
+
+      - name: Configuração do Supabase
+        run: pnpm supabase config push --remote="$PROJECT_REF" --yes
+        env:
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+
+      - name: Conferir a main de novo antes de publicar
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::error::A main mudou desde o início. Rode o workflow de novo."
+            exit 1
+          fi
+
+      - name: Publicar na Vercel
+        run: curl --fail --silent --show-error --output /dev/null --request POST "$DEPLOY_HOOK"
+        env:
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
